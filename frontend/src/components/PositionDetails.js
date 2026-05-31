@@ -60,18 +60,13 @@ const PositionsDetails = () => {
         try {
             const response = await fetch(`http://localhost:3010/candidates/${candidateId}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     applicationId: Number(applicationId),
                     currentInterviewStep: Number(newStep)
                 })
             });
-
-            if (!response.ok) {
-                throw new Error('Error updating candidate step');
-            }
+            if (!response.ok) throw new Error('Error updating candidate step');
         } catch (error) {
             console.error('Error updating candidate step:', error);
         }
@@ -79,40 +74,34 @@ const PositionsDetails = () => {
 
     const onDragEnd = (result) => {
         const { source, destination } = result;
-
-        if (!destination) {
-            return;
-        }
+        if (!destination) return;
 
         const sourceStage = stages[source.droppableId];
         const destStage = stages[destination.droppableId];
-
         const [movedCandidate] = sourceStage.candidates.splice(source.index, 1);
         destStage.candidates.splice(destination.index, 0, movedCandidate);
-
         setStages([...stages]);
 
         const destStageId = stages[destination.droppableId].id;
-
         updateCandidateStep(movedCandidate.id, movedCandidate.applicationId, destStageId);
     };
 
-    const handleCardClick = (candidate) => {
-        setSelectedCandidate(candidate);
-    };
-
-    const closeSlide = () => {
-        setSelectedCandidate(null);
-    };
+    const handleCardClick = (candidate) => setSelectedCandidate(candidate);
+    const closeSlide = () => setSelectedCandidate(null);
 
     return (
-        <Container className="mt-5">
-            <Button variant="link" onClick={() => navigate('/positions')} className="mb-3">
+        <Container className="mt-5" data-testid="position-details-page">
+            <Button
+                variant="link"
+                onClick={() => navigate('/positions')}
+                className="mb-3"
+                data-testid="position-details-back-button"
+            >
                 Volver a Posiciones
             </Button>
-            <h2 className="text-center mb-4">{positionName}</h2>
+            <h2 className="text-center mb-4" data-testid="position-details-title">{positionName}</h2>
             <DragDropContext onDragEnd={onDragEnd}>
-                <Row>
+                <Row data-testid="position-details-board">
                     {stages.map((stage, index) => (
                         <StageColumn key={index} stage={stage} index={index} onCardClick={handleCardClick} />
                     ))}
@@ -124,4 +113,3 @@ const PositionsDetails = () => {
 };
 
 export default PositionsDetails;
-
